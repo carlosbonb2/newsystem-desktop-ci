@@ -1,0 +1,96 @@
+name: Promover / rollback / pausar (reutilizavel)
+
+# O caller usa workflow_dispatch e repassa os inputs.
+on:
+  workflow_call:
+    inputs:
+      id:       { type: string, required: true }
+      versao:   { description: 'Versao (obrigatoria em promover e rollback)', type: string, default: '' }
+      acao:     { description: 'promover | rollback | pausar | despausar', type: string, required: true }
+      percentual: { type: string, default: '100' }
+      confirmar_sem_beta: { description: 'Permite promover versao que nunca esteve no beta', type: boolean, default: false }
+      notas:    { type: string, default: '' }
+      chave_id: { type: string, default: '2026-1' }
+
+jobs:
+  promover:
+    runs-on: ubuntu-latest
+    env:
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      MANIFEST_SIGNING_KEY: ${{ secrets.MANIFEST_SIGNING_KEY }}
+      ID: ${{ inputs.id }}
+      VERSAO: ${{ inputs.versao }}
+      ACAO: ${{ inputs.acao }}
+      PCT: ${{ inputs.percentual }}
+      SEM_BETA: ${{ inputs.confirmar_sem_beta }}
+      NOTAS_IN: ${{ inputs.notas }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: carlosbonb2/newsystem-desktop-ci, ref: main, path: ci }
+
+      - name: Executar acao
+        run: |
+          set -euo pipefail
+          source ci/scripts/lib-r2.sh
+          trap 'rm -f "$RUNNER_TEMP/key.pem"' EXIT
+          case "$ACAO" in promover|rollback|pausar|despausar) ;; *) echo "::error::acao invalida: $ACAO"; exit 1;; esac
+          printf '%s' "$PCT" | grep -Eq '^([0-9]|[1-9][0-9]|100)$' || { echo "::error::percentual deve ser 0-100"; exit 1; }
+          gravar_chave_privada "$RUNNER_TEMP/key.pem"
+          now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+          if [ "$ACAO" = pausar ] || [ "$ACAO" = despausar ]; then
+            r2_existe "canais/estavel/$ID.json" || { echo "::error::Nao ha ponteiro estavel de $ID"; exit 1; }
+            r2_baixar "canais/estavel/$ID.json" atual.json
+            [ "$ACAO" = pausar ] && alvo=true || alvo=false
+            jq --argjson p "$alvo" '.pausado=$p' atual.json > ponteiro.json
+          else
+            [ -n "$VERSAO" ] || { echo "::error::versao obrigatoria em $ACAO"; exit 1; }
+            printf '%s' "$VERSAO" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$' || { echo "::error::versao invalida"; exit 1; }
+            case "$VERSAO" in *-rc.*) echo "::error::Versao candidata (-rc) nao vai para o estavel."; exit 1;; esac
+            p="pacotes/$ID/$VERSAO"
+            r2_existe "$p/pacote.zip" || { echo "::error::$p/pacote.zip nao existe no R2"; exit 1; }
+            r2_existe "$p/arquivos.json" || { echo "::error::$p/arquivos.json nao existe no R2"; exit 1; }
+
+            if [ "$ACAO" = promover ] && [ "$SEM_BETA" != "true" ]; then
+              passou=false
+              if r2_existe "canais/beta/$ID.json"; then
+                r2_baixar "canais/beta/$ID.json" beta.json
+                [ "$(jq -r .versao beta.json)" = "$VERSAO" ] && passou=true
+              fi
+              if [ "$passou" = false ]; then
+                mkdir -p hist
+                aws s3 sync "s3://$R2_BUCKET/canais/beta/historico/$ID/" hist/ --endpoint-url "$R2_ENDPOINT" --only-show-errors || true
+                for h in hist/*.json; do [ -f "$h" ] && [ "$(jq -r .versao "$h")" = "$VERSAO" ] && passou=true; done
+              fi
+              [ "$passou" = true ] || { echo "::error::A versao $VERSAO nunca esteve no beta. Publique no beta antes (ou use confirmar_sem_beta)."; exit 1; }
+            fi
+
+            # Campos-base: ponteiro beta/estavel/historico da mesma versao; senao recalcula do zip.
+            base=""
+            r2_existe "canais/beta/$ID.json" && { r2_baixar "canais/beta/$ID.json" beta.json; [ "$(jq -r .versao beta.json)" = "$VERSAO" ] && base=beta.json; } || true
+            if [ -z "$base" ] && r2_existe "canais/estavel/$ID.json"; then
+              r2_baixar "canais/estavel/$ID.json" est.json; [ "$(jq -r .versao est.json)" = "$VERSAO" ] && base=est.json
+            fi
+            if [ -n "$base" ]; then
+              SHA256="$(jq -r .sha256 $base)"; TAMANHO="$(jq -r .tamanho $base)"; MIN_LAUNCHER="$(jq -r .min_launcher $base)"; COMMIT="$(jq -r .commit $base)"; NOTAS="$(jq -r .notas $base)"
+            else
+              echo "Recalculando sha256/tamanho a partir do pacote..."
+              r2_baixar "$p/pacote.zip" pacote.zip
+              SHA256="$(sha256sum pacote.zip | cut -d' ' -f1)"; TAMANHO="$(stat -c %s pacote.zip)"; MIN_LAUNCHER="0.0.0"; COMMIT=""; NOTAS=""
+            fi
+            [ -n "$NOTAS_IN" ] && NOTAS="$NOTAS_IN"
+            export ID CANAL=estavel VERSAO SHA256 TAMANHO MIN_LAUNCHER COMMIT NOTAS PERCENTUAL="$PCT" PAUSADO=false PUBLICADO_EM="$now"
+            ci/scripts/montar-ponteiro.sh ponteiro.json
+          fi
+
+          ci/scripts/assinar-ponteiro.sh ponteiro.json "$RUNNER_TEMP/key.pem" '${{ inputs.chave_id }}'
+          salvar_historico estavel "$ID"
+          r2_enviar ponteiro.json "canais/estavel/$ID.json"
+          cat ponteiro.json
+
+      - name: Apagar chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.pem"
