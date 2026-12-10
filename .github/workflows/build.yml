@@ -1,0 +1,98 @@
+name: Build (reutilizavel)
+
+on:
+  workflow_call:
+    inputs:
+      id:             { description: 'Identificador do componente (ex. updater-coletor)', type: string, required: true }
+      tag_prefix:     { description: 'Prefixo da tag (ex. updater-coletor-v)', type: string, required: true }
+      csproj:         { description: 'Caminho do .csproj a publicar', type: string, required: true }
+      runtime:        { type: string, default: 'win-x64' }
+      self_contained: { type: boolean, default: true }
+      dotnet_version: { type: string, default: '8.0.x' }
+      test_project:   { description: 'Projeto de testes (opcional)', type: string, default: '' }
+      extra_publish_args: { description: 'Argumentos extras do dotnet publish (ex. -p:PublishSingleFile=true)', type: string, default: '' }
+      exe_rename:     { description: 'Renomear o primeiro .exe da publicacao (ex. Coletor_Updater.exe)', type: string, default: '' }
+    outputs:
+      versao: { value: '${{ jobs.build.outputs.versao }}' }
+      canal:  { value: '${{ jobs.build.outputs.canal }}' }
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      versao: ${{ steps.ver.outputs.versao }}
+      canal: ${{ steps.ver.outputs.canal }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extrair e validar versao da tag
+        id: ver
+        shell: bash
+        env:
+          REF: ${{ github.ref_name }}
+          PREFIXO: ${{ inputs.tag_prefix }}
+        run: |
+          case "$REF" in "$PREFIXO"*) ;; *) echo "::error::Tag '$REF' nao comeca com o prefixo '$PREFIXO'"; exit 1;; esac
+          v="${REF#"$PREFIXO"}"
+          if ! printf '%s' "$v" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$'; then
+            echo "::error::Versao '$v' invalida. Use MAIOR.MENOR.CORRECAO ou MAIOR.MENOR.CORRECAO-rc.N"; exit 1
+          fi
+          case "$v" in *-rc.*) canal=beta;; *) canal=estavel;; esac
+          echo "versao=$v" >> "$GITHUB_OUTPUT"; echo "canal=$canal" >> "$GITHUB_OUTPUT"
+          echo "Versao: $v (canal de origem: $canal)"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet_version }}
+
+      - name: Testes
+        if: inputs.test_project != ''
+        shell: bash
+        run: dotnet test "${{ inputs.test_project }}" --configuration Release
+
+      - name: Publicar
+        shell: bash
+        run: |
+          sc=false; [ "${{ inputs.self_contained }}" = "true" ] && sc=true
+          dotnet publish "${{ inputs.csproj }}" --configuration Release -r "${{ inputs.runtime }}" --self-contained $sc \
+            -p:Version="${{ steps.ver.outputs.versao }}" --output ./publish ${{ inputs.extra_publish_args }}
+          if [ -n "${{ inputs.exe_rename }}" ]; then
+            exe="$(ls ./publish/*.exe | head -n1)"; [ -n "$exe" ] && mv -f "$exe" "./publish/${{ inputs.exe_rename }}"
+          fi
+
+      - name: Assinar executaveis (Authenticode, opcional)
+        shell: pwsh
+        env:
+          PFX: ${{ secrets.CODE_SIGNING_CERTIFICATE }}
+          PFX_PASS: ${{ secrets.CODE_SIGNING_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PFX)) { Write-Host "::warning::CODE_SIGNING_CERTIFICATE vazio: assinatura Authenticode ignorada."; return }
+          [System.IO.File]::WriteAllBytes("signing_cert.pfx", [System.Convert]::FromBase64String($env:PFX))
+          try {
+            $signtool = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+            Get-ChildItem ./publish -Filter *.exe | ForEach-Object {
+              & $signtool sign /f signing_cert.pfx /p $env:PFX_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
+              if ($LASTEXITCODE -ne 0) { throw "signtool falhou em $($_.Name)" }
+            }
+          } finally { Remove-Item signing_cert.pfx -Force -ErrorAction SilentlyContinue }
+
+      - name: Gerar arquivos.json, pacote.zip e metadados
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path ./publish).Path
+          $files = Get-ChildItem $root -Recurse -File | Sort-Object FullName | ForEach-Object {
+            [ordered]@{ Name = $_.FullName.Substring($root.Length + 1).Replace('\','/'); Sha256 = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() }
+          }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          @{ Files = @($files) } | ConvertTo-Json -Depth 4 | Set-Content out/arquivos.json -Encoding utf8
+          Compress-Archive -Path "$root/*" -DestinationPath out/pacote.zip -CompressionLevel Optimal
+          $sha = (Get-FileHash out/pacote.zip -Algorithm SHA256).Hash.ToLower()
+          $tam = (Get-Item out/pacote.zip).Length
+          @{ sha256 = $sha; tamanho = $tam } | ConvertTo-Json | Set-Content out/meta.json -Encoding utf8
+          Write-Host "pacote.zip sha256=$sha tamanho=$tam"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote-${{ inputs.id }}
+          path: out/
+          retention-days: 3
