@@ -1,0 +1,63 @@
+name: Publicar no beta (reutilizavel)
+
+# Sobe o pacote (imutavel) e grava SOMENTE o ponteiro canais/beta/<id>.json.
+# O canal estavel so e escrito por promover.yml.
+on:
+  workflow_call:
+    inputs:
+      id:           { type: string, required: true }
+      versao:       { type: string, required: true }
+      min_launcher: { description: 'Versao minima do Launcher', type: string, default: '0.0.0' }
+      notas:        { type: string, default: '' }
+      chave_id:     { type: string, default: '2026-1' }
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      MANIFEST_SIGNING_KEY: ${{ secrets.MANIFEST_SIGNING_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: carlosbonb2/newsystem-desktop-ci, ref: main, path: ci }
+      - uses: actions/download-artifact@v4
+        with: { name: 'pacote-${{ inputs.id }}', path: out }
+
+      - name: Pacote nao pode existir (imutavel)
+        run: |
+          source ci/scripts/lib-r2.sh
+          if r2_existe "pacotes/${{ inputs.id }}/${{ inputs.versao }}/pacote.zip"; then
+            echo "::error::pacotes/${{ inputs.id }}/${{ inputs.versao }}/pacote.zip ja existe. Pacotes nunca sao sobrescritos: use uma versao nova."; exit 1
+          fi
+
+      - name: Subir pacote e arquivos.json
+        run: |
+          source ci/scripts/lib-r2.sh
+          p="pacotes/${{ inputs.id }}/${{ inputs.versao }}"
+          r2_enviar out/pacote.zip "$p/pacote.zip"
+          r2_enviar out/arquivos.json "$p/arquivos.json"
+
+      - name: Montar, assinar e gravar ponteiro beta
+        run: |
+          source ci/scripts/lib-r2.sh
+          trap 'rm -f "$RUNNER_TEMP/key.pem"' EXIT
+          gravar_chave_privada "$RUNNER_TEMP/key.pem"
+          export ID='${{ inputs.id }}' CANAL=beta VERSAO='${{ inputs.versao }}' \
+                 SHA256="$(jq -r .sha256 out/meta.json)" TAMANHO="$(jq -r .tamanho out/meta.json)" \
+                 MIN_LAUNCHER='${{ inputs.min_launcher }}' PERCENTUAL=100 PAUSADO=false \
+                 COMMIT="$(echo '${{ github.sha }}' | cut -c1-7)" PUBLICADO_EM="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          export NOTAS="$NOTAS_IN"
+          ci/scripts/montar-ponteiro.sh ponteiro.json
+          ci/scripts/assinar-ponteiro.sh ponteiro.json "$RUNNER_TEMP/key.pem" '${{ inputs.chave_id }}'
+          salvar_historico beta "$ID"
+          r2_enviar ponteiro.json "canais/beta/$ID.json"
+          cat ponteiro.json
+        env:
+          NOTAS_IN: ${{ inputs.notas }}
+
+      - name: Apagar chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.pem"
