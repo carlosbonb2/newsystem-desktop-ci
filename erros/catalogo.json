@@ -76,6 +76,26 @@
     "NS-ATU-040": {
       "mensagem": "Abra o programa pelo atalho do Launcher.",
       "acao": "Use o atalho \"NewSystem Coletor\"."
+    },
+    "NS-ATU-060": {
+      "mensagem": "A versão nova não abriu a tempo e o programa voltou para a versão anterior.",
+      "acao": "Pode usar normalmente; fale com o suporte informando o código.",
+      "desde": "1.2.0"
+    },
+    "NS-ATU-061": {
+      "mensagem": "A versão nova fechou com erro ao abrir e o programa voltou para a versão anterior.",
+      "acao": "Pode usar normalmente; fale com o suporte informando o código.",
+      "desde": "1.2.0"
+    },
+    "NS-ATU-062": {
+      "mensagem": "Não foi possível reorganizar a instalação; ela foi mantida como estava.",
+      "acao": "O programa continua funcionando; fale com o suporte informando o código.",
+      "desde": "1.2.0"
+    },
+    "NS-ATU-063": {
+      "mensagem": "Esta versão já falhou neste computador e não será instalada de novo.",
+      "acao": "Aguarde uma versão mais nova.",
+      "desde": "1.2.0"
     }
   }
 }
