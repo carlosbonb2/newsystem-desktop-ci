@@ -1,0 +1,81 @@
+{
+  "versao": 1,
+  "erros": {
+    "NS-ATU-001": {
+      "mensagem": "Não foi possível conectar ao servidor de atualização.",
+      "acao": "Verifique a internet e tente de novo."
+    },
+    "NS-ATU-002": {
+      "mensagem": "A credencial desta instalação foi recusada.",
+      "acao": "Confira o client id e o secret ou fale com o suporte."
+    },
+    "NS-ATU-003": {
+      "mensagem": "Pedido de atualização inválido.",
+      "acao": "Fale com o suporte informando o código."
+    },
+    "NS-ATU-004": {
+      "mensagem": "Nenhuma versão disponível para este programa.",
+      "acao": "Tente mais tarde."
+    },
+    "NS-ATU-005": {
+      "mensagem": "O servidor de atualização está indisponível no momento.",
+      "acao": "Tente novamente em alguns minutos."
+    },
+    "NS-ATU-010": {
+      "mensagem": "O arquivo de versão não passou na verificação de segurança.",
+      "acao": "A atualização foi bloqueada; fale com o suporte."
+    },
+    "NS-ATU-011": {
+      "mensagem": "O arquivo de versão usa uma chave de segurança desconhecida.",
+      "acao": "Atualize o Launcher ou fale com o suporte."
+    },
+    "NS-ATU-012": {
+      "mensagem": "A resposta do servidor não confere com o arquivo de versão.",
+      "acao": "A atualização foi bloqueada; fale com o suporte."
+    },
+    "NS-ATU-013": {
+      "mensagem": "A lista de arquivos da versão não confere.",
+      "acao": "A atualização foi bloqueada; fale com o suporte."
+    },
+    "NS-ATU-014": {
+      "mensagem": "O pacote baixado está corrompido.",
+      "acao": "Tente de novo; se repetir, fale com o suporte."
+    },
+    "NS-ATU-015": {
+      "mensagem": "Um arquivo da atualização está corrompido.",
+      "acao": "Tente de novo; se repetir, fale com o suporte."
+    },
+    "NS-ATU-016": {
+      "mensagem": "O link de download expirou.",
+      "acao": "Tente de novo."
+    },
+    "NS-ATU-020": {
+      "mensagem": "Falha ao baixar a atualização.",
+      "acao": "Verifique a internet e tente de novo."
+    },
+    "NS-ATU-021": {
+      "mensagem": "Falha ao preparar a atualização.",
+      "acao": "Tente de novo; se repetir, fale com o suporte."
+    },
+    "NS-ATU-022": {
+      "mensagem": "Falha ao instalar a atualização. A versão anterior foi mantida.",
+      "acao": "Feche o programa e tente de novo."
+    },
+    "NS-ATU-023": {
+      "mensagem": "Este Launcher precisa ser atualizado antes.",
+      "acao": "O Launcher será atualizado automaticamente."
+    },
+    "NS-ATU-030": {
+      "mensagem": "Espaço em disco insuficiente para atualizar.",
+      "acao": "Libere espaço e tente de novo."
+    },
+    "NS-ATU-031": {
+      "mensagem": "Sem permissão para gravar na pasta do programa.",
+      "acao": "Execute como administrador ou fale com o suporte."
+    },
+    "NS-ATU-040": {
+      "mensagem": "Abra o programa pelo atalho do Launcher.",
+      "acao": "Use o atalho \"NewSystem Coletor\"."
+    }
+  }
+}
