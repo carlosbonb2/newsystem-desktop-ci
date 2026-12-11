@@ -4,6 +4,7 @@ name: Promover / rollback / pausar (reutilizavel)
 on:
   workflow_call:
     inputs:
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1' }
       id:       { type: string, required: true }
       versao:   { description: 'Versao (obrigatoria em promover e rollback)', type: string, default: '' }
       acao:     { description: 'promover | rollback | pausar | despausar', type: string, required: true }
@@ -29,7 +30,7 @@ jobs:
       NOTAS_IN: ${{ inputs.notas }}
     steps:
       - uses: actions/checkout@v4
-        with: { repository: carlosbonb2/newsystem-desktop-ci, ref: main, path: ci }
+        with: { repository: carlosbonb2/newsystem-desktop-ci, ref: '${{ inputs.ci_ref }}', path: ci }
 
       - name: Executar acao
         run: |

@@ -24,17 +24,17 @@ on:
 jobs:
   build:
     if: github.event_name == 'push'
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/build.yml@main
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/build.yml@v1
     with: { id: updater-coletor, tag_prefix: updater-coletor-v, csproj: Caminho/App.csproj }
     secrets: inherit
   publicar:
     needs: build
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/publicar.yml@main
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/publicar.yml@v1
     with: { id: updater-coletor, versao: '${{ needs.build.outputs.versao }}' }
     secrets: inherit
   promover:
     if: github.event_name == 'workflow_dispatch'
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/promover.yml@main
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/promover.yml@v1
     with: { id: updater-coletor, acao: '${{ inputs.acao }}', versao: '${{ inputs.versao }}', percentual: '${{ inputs.percentual }}' }
     secrets: inherit
 ```
