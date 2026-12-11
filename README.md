@@ -24,20 +24,23 @@ on:
 jobs:
   build:
     if: github.event_name == 'push'
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/build.yml@v1
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/build.yml@v1.1
     with: { id: updater-coletor, tag_prefix: updater-coletor-v, csproj: Caminho/App.csproj }
     secrets: inherit
   publicar:
     needs: build
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/publicar.yml@v1
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/publicar.yml@v1.1
     with: { id: updater-coletor, versao: '${{ needs.build.outputs.versao }}' }
     secrets: inherit
   promover:
     if: github.event_name == 'workflow_dispatch'
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/promover.yml@v1
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/promover.yml@v1.1
     with: { id: updater-coletor, acao: '${{ inputs.acao }}', versao: '${{ inputs.versao }}', percentual: '${{ inputs.percentual }}' }
     secrets: inherit
 ```
+
+## Versões da esteira
+As tags `v*` desta esteira são imutáveis: nunca se move uma tag publicada. Mudança nova = nova tag (v1.1, v1.2...). Cada app escolhe a versão no `@` do `uses:` e atualiza essa referência quando quiser; o input `ci_ref` (padrão `v1.1`) deve ser igual ao `@`. A v1.1 acrescenta `sha256_arquivos` ao ponteiro e o catálogo de erros em `erros/`.
 
 ## Layout do R2
 ```
@@ -55,5 +58,5 @@ canais/<canal>/historico/<id>/<timestamp>.json
 
 ## Scripts
 - `scripts/testar-local.sh`: teste offline completo (assina, verifica, adultera). Rode antes de mexer na assinatura.
-- `scripts/verificar-canal.sh <ponteiro.json> <chave.pub> [pacote.zip]`: valida assinatura e, com o zip, sha256 e tamanho.
+- `scripts/verificar-canal.sh <ponteiro.json> <chave.pub> [pacote.zip] [arquivos.json]`: valida assinatura e, com o zip, sha256 e tamanho; com o arquivos.json, o `sha256_arquivos`.
 - `scripts/assinar-ponteiro.sh`, `canonicalizar.sh`, `montar-ponteiro.sh`, `lib-r2.sh`: usados pelos workflows. Canônico = JSON sem `assinatura`, chaves em ordem alfabética, sem espaços, UTF-8.
