@@ -96,6 +96,11 @@
       "mensagem": "Esta versão já falhou neste computador e não será instalada de novo.",
       "acao": "Aguarde uma versão mais nova.",
       "desde": "1.2.0"
+    },
+    "NS-ATU-064": {
+      "mensagem": "A atualização recebida é mais antiga que a já instalada e foi ignorada por segurança.",
+      "acao": "O programa continua funcionando; se o aviso se repetir, fale com o suporte informando o código.",
+      "desde": "1.2.0"
     }
   }
 }
