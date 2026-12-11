@@ -5,7 +5,7 @@ name: Publicar no beta (reutilizavel)
 on:
   workflow_call:
     inputs:
-      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1' }
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.1' }
       id:           { type: string, required: true }
       versao:       { type: string, required: true }
       min_launcher: { description: 'Versao minima do Launcher', type: string, default: '0.0.0' }
@@ -47,7 +47,7 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/key.pem"' EXIT
           gravar_chave_privada "$RUNNER_TEMP/key.pem"
           export ID='${{ inputs.id }}' CANAL=beta VERSAO='${{ inputs.versao }}' \
-                 SHA256="$(jq -r .sha256 out/meta.json)" TAMANHO="$(jq -r .tamanho out/meta.json)" \
+                 SHA256="$(jq -r .sha256 out/meta.json)" SHA256_ARQUIVOS="$(sha256sum out/arquivos.json | cut -d' ' -f1)" TAMANHO="$(jq -r .tamanho out/meta.json)" \
                  MIN_LAUNCHER='${{ inputs.min_launcher }}' PERCENTUAL=100 PAUSADO=false \
                  COMMIT="$(echo '${{ github.sha }}' | cut -c1-7)" PUBLICADO_EM="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           export NOTAS="$NOTAS_IN"
@@ -67,7 +67,8 @@ jobs:
           V=$(jq -r .versao conf/ponteiro.json)
           [ "$V" = "${{ inputs.versao }}" ] || { echo "::error::ponteiro beta aponta $V, esperado ${{ inputs.versao }}"; exit 1; }
           r2_baixar "$(jq -r .pacote conf/ponteiro.json)" conf/pacote.zip
-          bash ci/scripts/verificar-canal.sh conf/ponteiro.json "ci/chaves/${{ inputs.chave_id }}.pub" conf/pacote.zip
+          r2_baixar "$(jq -r .arquivos conf/ponteiro.json)" conf/arquivos.json
+          bash ci/scripts/verificar-canal.sh conf/ponteiro.json "ci/chaves/${{ inputs.chave_id }}.pub" conf/pacote.zip conf/arquivos.json
 
       - name: Apagar chave
         if: always()
