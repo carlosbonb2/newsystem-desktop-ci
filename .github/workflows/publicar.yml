@@ -5,6 +5,7 @@ name: Publicar no beta (reutilizavel)
 on:
   workflow_call:
     inputs:
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1' }
       id:           { type: string, required: true }
       versao:       { type: string, required: true }
       min_launcher: { description: 'Versao minima do Launcher', type: string, default: '0.0.0' }
@@ -22,7 +23,7 @@ jobs:
       MANIFEST_SIGNING_KEY: ${{ secrets.MANIFEST_SIGNING_KEY }}
     steps:
       - uses: actions/checkout@v4
-        with: { repository: carlosbonb2/newsystem-desktop-ci, ref: main, path: ci }
+        with: { repository: carlosbonb2/newsystem-desktop-ci, ref: '${{ inputs.ci_ref }}', path: ci }
       - uses: actions/download-artifact@v4
         with: { name: 'pacote-${{ inputs.id }}', path: out }
 
@@ -57,6 +58,16 @@ jobs:
           cat ponteiro.json
         env:
           NOTAS_IN: ${{ inputs.notas }}
+
+      - name: Conferir o que foi publicado (rele do R2 e valida)
+        run: |
+          source ci/scripts/lib-r2.sh
+          mkdir -p conf
+          r2_baixar "canais/beta/${{ inputs.id }}.json" conf/ponteiro.json
+          V=$(jq -r .versao conf/ponteiro.json)
+          [ "$V" = "${{ inputs.versao }}" ] || { echo "::error::ponteiro beta aponta $V, esperado ${{ inputs.versao }}"; exit 1; }
+          r2_baixar "$(jq -r .pacote conf/ponteiro.json)" conf/pacote.zip
+          bash ci/scripts/verificar-canal.sh conf/ponteiro.json "ci/chaves/${{ inputs.chave_id }}.pub" conf/pacote.zip
 
       - name: Apagar chave
         if: always()
