@@ -4,7 +4,7 @@ name: Promover / rollback / pausar (reutilizavel)
 on:
   workflow_call:
     inputs:
-      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1' }
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.1' }
       id:       { type: string, required: true }
       versao:   { description: 'Versao (obrigatoria em promover e rollback)', type: string, default: '' }
       acao:     { description: 'promover | rollback | pausar | despausar', type: string, required: true }
@@ -82,8 +82,10 @@ jobs:
               r2_baixar "$p/pacote.zip" pacote.zip
               SHA256="$(sha256sum pacote.zip | cut -d' ' -f1)"; TAMANHO="$(stat -c %s pacote.zip)"; MIN_LAUNCHER="0.0.0"; COMMIT=""; NOTAS=""
             fi
+            r2_baixar "$p/arquivos.json" arquivos.json
+            SHA256_ARQUIVOS="$(sha256sum arquivos.json | cut -d' ' -f1)"
             [ -n "$NOTAS_IN" ] && NOTAS="$NOTAS_IN"
-            export ID CANAL=estavel VERSAO SHA256 TAMANHO MIN_LAUNCHER COMMIT NOTAS PERCENTUAL="$PCT" PAUSADO=false PUBLICADO_EM="$now"
+            export ID CANAL=estavel VERSAO SHA256 SHA256_ARQUIVOS TAMANHO MIN_LAUNCHER COMMIT NOTAS PERCENTUAL="$PCT" PAUSADO=false PUBLICADO_EM="$now"
             ci/scripts/montar-ponteiro.sh ponteiro.json
           fi
 
