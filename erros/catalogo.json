@@ -101,6 +101,16 @@
       "mensagem": "A atualização recebida é mais antiga que a já instalada e foi ignorada por segurança.",
       "acao": "O programa continua funcionando; se o aviso se repetir, fale com o suporte informando o código.",
       "desde": "1.2.0"
+    },
+    "NS-ATU-070": {
+      "mensagem": "A atualização ficou para depois: ainda há pedidos esperando para serem enviados.",
+      "acao": "A Comanda abre normalmente. Quando todos os pedidos forem enviados, a atualização acontece sozinha numa próxima abertura.",
+      "desde": "1.0.0"
+    },
+    "NS-ATU-071": {
+      "mensagem": "A atualização ficou para depois: não foi possível conferir se há pedidos esperando envio.",
+      "acao": "A Comanda abre normalmente e tenta de novo na próxima abertura. Se o aviso se repetir, fale com o suporte informando o código.",
+      "desde": "1.0.0"
     }
   }
 }
