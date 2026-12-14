@@ -14,6 +14,7 @@ jq -n \
   --arg id "$ID" --arg canal "$CANAL" --arg versao "$VERSAO" --arg sha "$SHA256" --arg shaarq "$SHA256_ARQUIVOS" \
   --argjson tamanho "$TAMANHO" --arg minl "$MIN_LAUNCHER" --argjson pct "$PERCENTUAL" \
   --argjson pausado "$PAUSADO" --arg notas "$NOTAS" --arg commit "$COMMIT" --arg pub "$PUBLICADO_EM" \
+  --arg emi "$EMITIDO_EM" --argjson rb "$ROLLBACK" --argjson prazo "$PRAZO_SAUDE_S" \
   '{schema:2,id:$id,canal:$canal,versao:$versao,
     pacote:("pacotes/"+$id+"/"+$versao+"/pacote.zip"),sha256:$sha,tamanho:$tamanho,
     arquivos:("pacotes/"+$id+"/"+$versao+"/arquivos.json"),sha256_arquivos:$shaarq,
