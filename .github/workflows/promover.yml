@@ -4,7 +4,7 @@ name: Promover / rollback / pausar (reutilizavel)
 on:
   workflow_call:
     inputs:
-      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.1' }
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.2' }
       id:       { type: string, required: true }
       versao:   { description: 'Versao (obrigatoria em promover e rollback)', type: string, default: '' }
       acao:     { description: 'promover | rollback | pausar | despausar', type: string, required: true }
@@ -12,6 +12,7 @@ on:
       confirmar_sem_beta: { description: 'Permite promover versao que nunca esteve no beta', type: boolean, default: false }
       notas:    { type: string, default: '' }
       chave_id: { type: string, default: '2026-1' }
+      prazo_saude_s: { description: 'Prazo (s) que o Launcher espera o app dar o sinal de saude', type: string, default: '120' }
 
 jobs:
   promover:
@@ -28,6 +29,7 @@ jobs:
       PCT: ${{ inputs.percentual }}
       SEM_BETA: ${{ inputs.confirmar_sem_beta }}
       NOTAS_IN: ${{ inputs.notas }}
+      PRAZO_SAUDE_S: ${{ inputs.prazo_saude_s }}
     steps:
       - uses: actions/checkout@v4
         with: { repository: carlosbonb2/newsystem-desktop-ci, ref: '${{ inputs.ci_ref }}', path: ci }
@@ -46,7 +48,8 @@ jobs:
             r2_existe "canais/estavel/$ID.json" || { echo "::error::Nao ha ponteiro estavel de $ID"; exit 1; }
             r2_baixar "canais/estavel/$ID.json" atual.json
             [ "$ACAO" = pausar ] && alvo=true || alvo=false
-            jq --argjson p "$alvo" '.pausado=$p' atual.json > ponteiro.json
+            # novo emitido_em: o ponteiro pausado/despausado e um manifesto novo (e nunca de rollback)
+            jq --argjson p "$alvo" --arg now "$now" '.pausado=$p | .emitido_em=$now | .rollback=false' atual.json > ponteiro.json
           else
             [ -n "$VERSAO" ] || { echo "::error::versao obrigatoria em $ACAO"; exit 1; }
             printf '%s' "$VERSAO" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$' || { echo "::error::versao invalida"; exit 1; }
@@ -85,7 +88,9 @@ jobs:
             r2_baixar "$p/arquivos.json" arquivos.json
             SHA256_ARQUIVOS="$(sha256sum arquivos.json | cut -d' ' -f1)"
             [ -n "$NOTAS_IN" ] && NOTAS="$NOTAS_IN"
-            export ID CANAL=estavel VERSAO SHA256 SHA256_ARQUIVOS TAMANHO MIN_LAUNCHER COMMIT NOTAS PERCENTUAL="$PCT" PAUSADO=false PUBLICADO_EM="$now"
+            export ID CANAL=estavel VERSAO SHA256 SHA256_ARQUIVOS TAMANHO MIN_LAUNCHER COMMIT NOTAS PERCENTUAL="$PCT" PAUSADO=false PUBLICADO_EM="$now" EMITIDO_EM="$now" PRAZO_SAUDE_S
+            # rollback: manifesto assinado com rollback:true (unico que o Launcher aceita para versao MENOR que a instalada)
+            if [ "$ACAO" = rollback ]; then export ROLLBACK=true; else export ROLLBACK=false; fi
             ci/scripts/montar-ponteiro.sh ponteiro.json
           fi
 

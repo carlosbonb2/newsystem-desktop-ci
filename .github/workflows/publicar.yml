@@ -5,12 +5,13 @@ name: Publicar no beta (reutilizavel)
 on:
   workflow_call:
     inputs:
-      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.1' }
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.2' }
       id:           { type: string, required: true }
       versao:       { type: string, required: true }
       min_launcher: { description: 'Versao minima do Launcher', type: string, default: '0.0.0' }
       notas:        { type: string, default: '' }
       chave_id:     { type: string, default: '2026-1' }
+      prazo_saude_s: { description: 'Prazo (s) que o Launcher espera o app dar o sinal de saude', type: string, default: '120' }
 
 jobs:
   publicar:
@@ -49,7 +50,7 @@ jobs:
           export ID='${{ inputs.id }}' CANAL=beta VERSAO='${{ inputs.versao }}' \
                  SHA256="$(jq -r .sha256 out/meta.json)" SHA256_ARQUIVOS="$(sha256sum out/arquivos.json | cut -d' ' -f1)" TAMANHO="$(jq -r .tamanho out/meta.json)" \
                  MIN_LAUNCHER='${{ inputs.min_launcher }}' PERCENTUAL=100 PAUSADO=false \
-                 COMMIT="$(echo '${{ github.sha }}' | cut -c1-7)" PUBLICADO_EM="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+                 COMMIT="$(echo '${{ github.sha }}' | cut -c1-7)" PUBLICADO_EM="$(date -u +%Y-%m-%dT%H:%M:%SZ)" ROLLBACK=false PRAZO_SAUDE_S='${{ inputs.prazo_saude_s }}'
           export NOTAS="$NOTAS_IN"
           ci/scripts/montar-ponteiro.sh ponteiro.json
           ci/scripts/assinar-ponteiro.sh ponteiro.json "$RUNNER_TEMP/key.pem" '${{ inputs.chave_id }}'

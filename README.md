@@ -24,23 +24,23 @@ on:
 jobs:
   build:
     if: github.event_name == 'push'
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/build.yml@v1.1
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/build.yml@v1.2
     with: { id: updater-coletor, tag_prefix: updater-coletor-v, csproj: Caminho/App.csproj }
     secrets: inherit
   publicar:
     needs: build
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/publicar.yml@v1.1
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/publicar.yml@v1.2
     with: { id: updater-coletor, versao: '${{ needs.build.outputs.versao }}' }
     secrets: inherit
   promover:
     if: github.event_name == 'workflow_dispatch'
-    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/promover.yml@v1.1
+    uses: carlosbonb2/newsystem-desktop-ci/.github/workflows/promover.yml@v1.2
     with: { id: updater-coletor, acao: '${{ inputs.acao }}', versao: '${{ inputs.versao }}', percentual: '${{ inputs.percentual }}' }
     secrets: inherit
 ```
 
 ## Versões da esteira
-As tags `v*` desta esteira são imutáveis: nunca se move uma tag publicada. Mudança nova = nova tag (v1.1, v1.2...). Cada app escolhe a versão no `@` do `uses:` e atualiza essa referência quando quiser; o input `ci_ref` (padrão `v1.1`) deve ser igual ao `@`. A v1.1 acrescenta `sha256_arquivos` ao ponteiro e o catálogo de erros em `erros/`.
+As tags `v*` desta esteira são imutáveis: nunca se move uma tag publicada. Mudança nova = nova tag (v1.1, v1.2...). Cada app escolhe a versão no `@` do `uses:` e atualiza essa referência quando quiser; o input `ci_ref` (padrão `v1.2`) deve ser igual ao `@`. A v1.1 acrescenta `sha256_arquivos` ao ponteiro e o catálogo de erros em `erros/`. A v1.2 acrescenta `emitido_em`, `rollback` e `prazo_saude_s` ao ponteiro assinado (anti-replay e rollback autorizado) e os códigos NS-ATU-060 a 064.
 
 ## Layout do R2
 ```
