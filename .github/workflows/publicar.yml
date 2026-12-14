@@ -5,7 +5,7 @@ name: Publicar no beta (reutilizavel)
 on:
   workflow_call:
     inputs:
-      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.2' }
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.2.1' }
       id:           { type: string, required: true }
       versao:       { type: string, required: true }
       min_launcher: { description: 'Versao minima do Launcher', type: string, default: '0.0.0' }
