@@ -4,7 +4,7 @@ name: Promover / rollback / pausar (reutilizavel)
 on:
   workflow_call:
     inputs:
-      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.1' }
+      ci_ref:       { description: 'Versao da esteira usada (deve ser igual ao @ do caller)', type: string, default: 'v1.2' }
       id:       { type: string, required: true }
       versao:   { description: 'Versao (obrigatoria em promover e rollback)', type: string, default: '' }
       acao:     { description: 'promover | rollback | pausar | despausar', type: string, required: true }
