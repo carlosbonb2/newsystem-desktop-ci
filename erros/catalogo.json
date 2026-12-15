@@ -116,6 +116,16 @@
       "mensagem": "A atualização ficou para depois: não foi possível conferir se há pedidos esperando envio.",
       "acao": "A Comanda abre normalmente e tenta de novo na próxima abertura. Se o aviso se repetir, fale com o suporte informando o código.",
       "desde": "1.0.0"
+    },
+    "NS-ATU-066": {
+      "mensagem": "A troca de canal precisa de confirmação na tela e não foi possível mostrá-la.",
+      "acao": "Rode o comando de troca de canal com o programa aberto na tela do computador.",
+      "desde": "1.2.0"
+    },
+    "NS-ATU-067": {
+      "mensagem": "Canal informado inválido.",
+      "acao": "Use --trocar-canal=beta ou --trocar-canal=estavel.",
+      "desde": "1.2.0"
     }
   }
 }
