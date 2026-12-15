@@ -102,6 +102,11 @@
       "acao": "O programa continua funcionando; se o aviso se repetir, fale com o suporte informando o código.",
       "desde": "1.2.0"
     },
+    "NS-ATU-065": {
+      "mensagem": "Esta loja ainda não está liberada para versões de teste (beta).",
+      "acao": "O programa segue na versão oficial. Peça ao suporte NewSystem para liberar o beta, se precisar.",
+      "desde": "1.2.0"
+    },
     "NS-ATU-070": {
       "mensagem": "A atualização ficou para depois: ainda há pedidos esperando para serem enviados.",
       "acao": "A Comanda abre normalmente. Quando todos os pedidos forem enviados, a atualização acontece sozinha numa próxima abertura.",
