@@ -13,3 +13,4 @@
 2. Acrescente a entrada em `catalogo.json` com `mensagem` (para o usuário, sem jargão) e `acao` (o que fazer).
 3. Não altere nem remova entradas existentes. Só `versao` sobe se o formato mudar.
 4. Arquivo em UTF-8 sem BOM, quebras LF.
+- `NS-PDV` usa 4 dígitos (`NS-PDV-0301`): 0001-0099 rede, 0100-0199 sessão/login, 0200-0299 servidor, 0300-0499 recusa de venda, 0500-0599 caixa/sangria, 0600-0699 fiscal (ainda vazia), 0900-0999 interno. O número sem zeros à esquerda (301) é o `codigo` enviado pelo back e gravado no log.
