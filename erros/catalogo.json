@@ -130,257 +130,257 @@
     "NS-PDV-0001": {
       "mensagem": "Não foi possível conectar ao servidor.",
       "acao": "Verifique a internet e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0002": {
       "mensagem": "O servidor demorou demais para responder.",
       "acao": "Tente de novo; se repetir, verifique a internet.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0003": {
       "mensagem": "O servidor respondeu de um jeito inesperado.",
       "acao": "Tente de novo; se repetir, fale com o suporte informando o código.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0101": {
       "mensagem": "Usuário ou senha inválidos.",
       "acao": "Confira o usuário e a senha e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0102": {
       "mensagem": "Este usuário está inativo.",
       "acao": "Procure o administrador da conta.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0103": {
       "mensagem": "Conta não encontrada ou inativa.",
       "acao": "Fale com o suporte informando o código.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0104": {
       "mensagem": "Sua sessão acabou.",
       "acao": "Entre de novo com seu usuário e senha.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0105": {
       "mensagem": "Esta operação precisa de um usuário logado.",
       "acao": "Entre com seu usuário e senha e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0106": {
       "mensagem": "A loja deste PDV não está configurada.",
       "acao": "Fale com o suporte informando o código.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0107": {
       "mensagem": "As credenciais de acesso do PDV não estão configuradas.",
       "acao": "Fale com o suporte informando o código.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0108": {
       "mensagem": "Informe o CPF e a senha.",
       "acao": "Preencha os dois campos e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0109": {
       "mensagem": "A autorização do administrador não foi aceita.",
       "acao": "Confira o usuário e a senha do administrador.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0201": {
       "mensagem": "O servidor não conseguiu atender agora.",
       "acao": "Tente de novo em alguns minutos.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0202": {
       "mensagem": "O servidor não aceitou este tipo de pedido.",
       "acao": "Fale com o suporte informando o código.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0203": {
       "mensagem": "Não foi possível registrar a venda agora. Ela não foi gravada.",
       "acao": "Envie de novo em alguns segundos.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0204": {
       "mensagem": "Esta venda já está sendo registrada.",
       "acao": "Aguarde alguns segundos antes de tentar de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0205": {
       "mensagem": "O servidor não encontrou o que foi pedido.",
       "acao": "Atualize a tela e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0206": {
       "mensagem": "O servidor aceitou o login mas não abriu a sessão.",
       "acao": "Tente de novo; se repetir, fale com o suporte.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0301": {
       "mensagem": "Produto sem estoque disponível.",
       "acao": "Retire o produto da venda ou ajuste o estoque.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0302": {
       "mensagem": "Falta estoque de uma peça do produto.",
       "acao": "Retire o produto da venda ou ajuste o estoque.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0303": {
       "mensagem": "O preço está abaixo do mínimo permitido.",
       "acao": "Corrija o preço ou peça autorização do administrador.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0304": {
       "mensagem": "O desconto passa do limite permitido.",
       "acao": "Reduza o desconto ou peça autorização do administrador.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0305": {
       "mensagem": "Esta venda precisa da autorização de um administrador.",
       "acao": "Peça ao administrador para autorizar.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0306": {
       "mensagem": "O cliente não tem limite de crédito cadastrado.",
       "acao": "Cadastre o limite do cliente ou use outra forma de pagamento.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0307": {
       "mensagem": "A venda passa do limite de crédito do cliente.",
       "acao": "Use outra forma de pagamento ou peça autorização do administrador.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0308": {
       "mensagem": "O cliente tem parcelas vencidas em aberto.",
       "acao": "Regularize o débito ou peça autorização do administrador.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0309": {
       "mensagem": "Forma de pagamento não aceita.",
       "acao": "Escolha outra forma de pagamento.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0310": {
       "mensagem": "Pagamento a prazo precisa de um cliente na venda.",
       "acao": "Selecione o cliente ou use pagamento à vista.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0311": {
       "mensagem": "Este pagamento precisa de um cliente na venda.",
       "acao": "Selecione o cliente e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0312": {
       "mensagem": "O valor passa do saldo de averbação disponível.",
       "acao": "Reduza o valor ou use outra forma de pagamento.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0313": {
       "mensagem": "Já existe uma venda igual a esta hoje para o cliente.",
       "acao": "Use a venda existente ou altere algum item.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0314": {
       "mensagem": "Um produto da venda não foi encontrado.",
       "acao": "Atualize os produtos do PDV e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0315": {
       "mensagem": "Este produto é um conjunto e não pode ser vendido assim.",
       "acao": "Venda as peças separadamente.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0316": {
       "mensagem": "A variação do produto não foi informada ou não existe.",
       "acao": "Escolha a variação do produto e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0317": {
       "mensagem": "Há um item inválido na venda.",
       "acao": "Confira os itens e as quantidades.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0318": {
       "mensagem": "Pedido do e-commerce bloqueado para alteração.",
       "acao": "Fale com o suporte.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0319": {
       "mensagem": "O orçamento não pode ser usado nesta venda.",
       "acao": "Confira o orçamento no sistema.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0320": {
       "mensagem": "A venda foi criada mas não foi faturada.",
       "acao": "Avise o suporte informando o número da venda.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0321": {
       "mensagem": "Os dados da venda estão incompletos ou inválidos.",
       "acao": "Confira a venda e tente de novo; se repetir, fale com o suporte.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0322": {
       "mensagem": "Não foi possível criar a venda.",
       "acao": "Tente de novo; se repetir, fale com o suporte.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0323": {
       "mensagem": "Há vendas demais para enviar de uma vez.",
       "acao": "O PDV envia em partes; tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0501": {
       "mensagem": "O caixa deste dia já foi fechado.",
       "acao": "Fale com o responsável.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0502": {
       "mensagem": "Já existe um caixa aberto para este operador.",
       "acao": "Feche o turno atual antes de abrir outro.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0503": {
       "mensagem": "Não há caixa aberto para este operador.",
       "acao": "Abra o caixa e tente de novo.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0504": {
       "mensagem": "Ainda há turno aberto.",
       "acao": "Feche o turno de cada operador antes de fechar o dia.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0505": {
       "mensagem": "O caixa desta data já está fechado.",
       "acao": "Confira a data.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0506": {
       "mensagem": "Saldo do caixa insuficiente para esta retirada.",
       "acao": "Reduza o valor da sangria.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0507": {
       "mensagem": "O valor informado é inválido.",
       "acao": "Informe um valor correto.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0508": {
       "mensagem": "O pedido de caixa está incorreto.",
       "acao": "Tente de novo; se repetir, fale com o suporte.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0901": {
       "mensagem": "Ocorreu um problema inesperado no PDV.",
       "acao": "Tente de novo; se repetir, fale com o suporte informando o código.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     },
     "NS-PDV-0902": {
       "mensagem": "Não foi possível ler ou gravar os dados deste computador.",
       "acao": "Reinicie o PDV; se repetir, fale com o suporte.",
-      "desde": "1.0.25"
+      "desde": "1.0.134"
     }
   }
 }
